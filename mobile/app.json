@@ -1,0 +1,93 @@
+{
+  "expo": {
+    "name": "DailyBikri",
+    "slug": "ezo-billing",
+    "version": "1.0.2",
+    "scheme": "dailybikri",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.dailybikri.app",
+      "buildNumber": "3",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "DailyBikri needs camera access to scan product barcodes and QR codes.",
+        "NSPhotoLibraryUsageDescription": "DailyBikri needs photo library access to upload your store logo."
+      }
+    },
+    "android": {
+      "package": "com.dailybikri.app",
+      "versionCode": 3,
+      "adaptiveIcon": {
+        "backgroundColor": "#ffffff",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ],
+      "softwareKeyboardLayoutMode": "resize",
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-sharing",
+      "expo-web-browser",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow DailyBikri to access your camera to scan product barcodes and QR codes."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow DailyBikri to access your photos to upload a store logo."
+        }
+      ],
+      "expo-document-picker",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": false
+          }
+        }
+      ],
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff",
+          "dark": {
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#09090b"
+          }
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "ee40cb26-4edc-4aef-9512-f6bc3dfa68d3"
+      }
+    },
+    "owner": "codebizzinfotech",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/ee40cb26-4edc-4aef-9512-f6bc3dfa68d3",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    }
+  }
+}

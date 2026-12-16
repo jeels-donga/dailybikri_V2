@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#022159" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DailyBikri Billing & POS System - Retail Point of Sale, Inventory & Digital Khata</title>
+    <meta name="description" content="DailyBikri is a fast retail point-of-sale (POS) and inventory management system with automated GST calculations, thermal receipt printing, digital customer khata (credit ledger), and WhatsApp payment reminders." />
+    <meta property="og:title" content="DailyBikri Billing & POS System" />
+    <meta property="og:description" content="Fast retail point-of-sale, barcode inventory tracking, digital customer khata passbook, and GST invoicing." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://dailybikri.com/" />
+    <link rel="canonical" href="https://dailybikri.com/" />
+    <link rel="preload" href="/fonts/roboto/latin-400-600.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/fonts/fonts.css">
+    <script src="/theme-init.js"></script>
+  </head>
+  <body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen">
+    <div id="root">
+      <!--app-html-start-->
+      <!-- Semantic Raw HTML Content for AI Agents, Search Crawlers, and Non-JavaScript Browsers -->
+      <header hidden aria-hidden="true" style="display:none" class="max-w-7xl mx-auto px-4 py-8 border-b border-slate-200">
+        <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">DailyBikri Billing & POS System</h1>
+        <p class="mt-2 text-base text-slate-600 max-w-3xl">
+          DailyBikri is a modern, cloud-connected retail point-of-sale (POS) application engineered for Indian retail grocery, FMCG, and supermarket stores. The platform unifies rapid barcode-driven checkout, automatic GST calculation, thermal receipt printing, real-time inventory management, and a digital customer Khata (udhaar credit ledger) with automated WhatsApp payment reminders and UPI QR integration.
+        </p>
+        <nav aria-label="Core Navigation" class="mt-4 flex flex-wrap gap-3 text-sm font-medium">
+          <a href="#pos" class="text-blue-600 hover:underline">POS Billing Terminal</a> &bull;
+          <a href="#inventory" class="text-blue-600 hover:underline">Inventory Management</a> &bull;
+          <a href="#khata" class="text-blue-600 hover:underline">Customer Khata (Udhaar)</a> &bull;
+          <a href="#invoices" class="text-blue-600 hover:underline">Sales Invoices</a> &bull;
+          <a href="#dashboard" class="text-blue-600 hover:underline">Business Analytics</a> &bull;
+          <a href="#settings" class="text-blue-600 hover:underline">Store Settings</a> &bull;
+          <a href="#download" class="text-blue-600 hover:underline">Android App APK</a> &bull;
+          <!-- <a href="/pricing" class="text-blue-600 hover:underline">Pricing Plans</a> &bull; -->
+          <a href="/features" class="text-blue-600 hover:underline">Features &amp; Modules</a> &bull;
+          <a href="/support" class="text-blue-600 hover:underline">Support &amp; Help Center</a> &bull;
+          <a href="#api" class="text-blue-600 hover:underline">API & Agent Access</a>
+        </nav>
+      </header>
+
+      <main hidden aria-hidden="true" style="display:none" class="max-w-7xl mx-auto px-4 py-8 space-y-8">
+        <section id="overview" aria-labelledby="overview-heading" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+          <h2 id="overview-heading" class="text-xl font-bold text-slate-900 mb-3">Overview & Core Value Proposition</h2>
+          <p class="text-slate-700 leading-relaxed mb-3">
+            DailyBikri replaces conventional paper billing and manual bahi-khata registers with an automated, reliable digital POS workflow. It delivers rapid transaction speeds during peak retail hours, complete GST compliance (CGST, SGST, IGST), and real-time synchronization with cloud databases powered by MongoDB Atlas.
+          </p>
+          <p class="text-slate-700 leading-relaxed">
+            Designed for both keyboard shortcuts and USB barcode scanners, the system ensures zero lag at checkout counters while tracking itemized inventory levels, customer receivables, and financial performance metrics.
+          </p>
+        </section>
+
+        <section id="modules" aria-labelledby="modules-heading" class="space-y-6">
+          <h2 id="modules-heading" class="text-xl font-bold text-slate-900">Core Platform Modules</h2>
+
+          <article id="pos" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+            <h3 class="text-lg font-bold text-slate-800 mb-2">1. Point of Sale (POS) Billing Terminal</h3>
+            <p class="text-slate-700 leading-relaxed mb-3">
+              The POS Terminal is the checkout engine of DailyBikri. It supports hardware barcode scanning (EAN-13, UPC, Code-128), instant search by SKU or product name, and intuitive category browsing.
+            </p>
+            <ul class="list-disc pl-5 text-slate-700 space-y-1">
+              <li><strong>Multi-Mode Payments:</strong> Seamlessly process payments via Cash, dynamic UPI QR codes, Credit/Debit cards, or Udhaar (market credit).</li>
+              <li><strong>Tax Calculation:</strong> Tax-inclusive retail pricing automatically calculates CGST, SGST, and interstate IGST on every line item.</li>
+              <li><strong>Stock Decrement:</strong> Inventory levels auto-decrement instantly upon checkout completion.</li>
+              <li><strong>Thermal Receipts:</strong> Generates formatted printable receipts for standard 58mm and 80mm thermal printers alongside direct WhatsApp bill sharing.</li>
+            </ul>
+          </article>
+
+          <article id="inventory" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+            <h3 class="text-lg font-bold text-slate-800 mb-2">2. Inventory & Stock Management</h3>
+            <p class="text-slate-700 leading-relaxed mb-3">
+              Comprehensive stock cataloging designed to eliminate stockouts and monitor retail profit margins.
+            </p>
+            <ul class="list-disc pl-5 text-slate-700 space-y-1">
+              <li><strong>Item Attributes:</strong> Product name, unique barcode SKU, HSN tax codes, purchase cost price, selling price, and measurement units (pcs, kg, pkt, ltr).</li>
+              <li><strong>Low Stock Alerts:</strong> Configurable minimum stock alert thresholds trigger visual warnings when stock requires urgent replenishment.</li>
+              <li><strong>Category Filtering:</strong> Fast organization across grocery, dairy, beverages, personal care, and customized store categories.</li>
+            </ul>
+          </article>
+
+          <article id="khata" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+            <h3 class="text-lg font-bold text-slate-800 mb-2">3. Customer Khata & Udhaar Credit Ledger</h3>
+            <p class="text-slate-700 leading-relaxed mb-3">
+              A transparent digital passbook managing customer credit balances and debt collection.
+            </p>
+            <ul class="list-disc pl-5 text-slate-700 space-y-1">
+              <li><strong>Credit Ledger:</strong> Automatically debits customer accounts when an order is checked out via Udhaar.</li>
+              <li><strong>Payment Recording (Jama):</strong> Records full or partial repayments with timestamps, reference notes, and payment mode tracking.</li>
+              <li><strong>WhatsApp Payment Reminders:</strong> One-click generation of personalized WhatsApp reminder messages containing pending amounts and the store's UPI VPA.</li>
+            </ul>
+          </article>
+
+          <article id="invoices" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+            <h3 class="text-lg font-bold text-slate-800 mb-2">4. Invoices & Sales History</h3>
+            <p class="text-slate-700 leading-relaxed mb-3">
+              Auditable sales history with full GST compliance and receipt reprinting.
+            </p>
+            <ul class="list-disc pl-5 text-slate-700 space-y-1">
+              <li><strong>Sequential Invoice Numbering:</strong> Atomic counter increments ensure strictly ordered invoice sequences.</li>
+              <li><strong>Search & Filter:</strong> Instantly filter past orders by invoice number, customer phone, date range, or payment type.</li>
+              <li><strong>Tax Audit:</strong> Detailed breakdown of taxable values and tax splits for quarterly GST filings.</li>
+            </ul>
+          </article>
+
+          <article id="dashboard" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+            <h3 class="text-lg font-bold text-slate-800 mb-2">5. Business Analytics Dashboard</h3>
+            <p class="text-slate-700 leading-relaxed mb-3">
+              Real-time operational KPIs providing store owners with instant visibility into store health.
+            </p>
+            <ul class="list-disc pl-5 text-slate-700 space-y-1">
+              <li><strong>Total Sales Volume:</strong> Aggregate gross revenue generated across all billing cycles.</li>
+              <li><strong>Pending Udhaar:</strong> Total market receivables outstanding across all customers.</li>
+              <li><strong>Low-Stock Counter:</strong> Immediate tally of products that have reached or fallen below minimum stock thresholds.</li>
+            </ul>
+          </article>
+
+          <article id="settings" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+            <h3 class="text-lg font-bold text-slate-800 mb-2">6. Store & Hardware Settings</h3>
+            <p class="text-slate-700 leading-relaxed mb-3">
+              Customizable store identity settings controlling receipt output and payment collection.
+            </p>
+            <ul class="list-disc pl-5 text-slate-700 space-y-1">
+              <li><strong>Store Identity:</strong> Business name, promotional tagline, registered GSTIN, contact numbers, and physical address.</li>
+              <li><strong>UPI Integration:</strong> Virtual Payment Address (VPA) for NPCI-compliant dynamic QR intent generation on receipts.</li>
+              <li><strong>Printer Layout:</strong> Switchable formatting optimized for 58mm (2-inch) and 80mm (3-inch) thermal ESC/POS roll printers.</li>
+            </ul>
+          </article>
+
+          <article id="download" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+            <h3 class="text-lg font-bold text-slate-800 mb-2">7. DailyBikri Android App (APK Download)</h3>
+            <p class="text-slate-700 leading-relaxed mb-3">
+              Download the DailyBikri Android APK installer for mobile POS billing, barcode scanning with phone camera, and customer Khata management synced with your web store.
+            </p>
+            <ul class="list-disc pl-5 text-slate-700 space-y-1">
+              <li><strong>Direct Installer:</strong> Download via <a href="/api/apk/download">/api/apk/download</a> or visit <a href="/download">/download</a>.</li>
+              <li><strong>Latest Metadata:</strong> Inspect live APK version and file size at <code>GET /api/apk/latest</code>.</li>
+            </ul>
+          </article>
+
+          <article id="support" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+            <h3 class="text-lg font-bold text-slate-800 mb-2">8. Support &amp; Help Center</h3>
+            <p class="text-slate-700 leading-relaxed mb-3">
+              Dedicated store onboarding, thermal printer configuration, GST setup, and issue reporting at <a href="/support">/support</a>.
+            </p>
+            <ul class="list-disc pl-5 text-slate-700 space-y-1">
+              <li><strong>Support Page:</strong> Submit a store support ticket and read troubleshooting guides at <a href="/support">/support</a>.</li>
+              <li><strong>Support API:</strong> Inspect contact details via <code>GET /api/support</code> and submit requests via <code>POST /api/support</code>.</li>
+            </ul>
+          </article>
+
+          <!-- Hidden while public pricing page is disabled
+          <article id="pricing" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+            <h3 class="text-lg font-bold text-slate-800 mb-2">9. Subscription Pricing Plans</h3>
+            <p class="text-slate-700 leading-relaxed mb-3">
+              Transparent Base, Standard, and Enterprise subscription tiers with a 15-day full-featured free trial at <a href="/pricing">/pricing</a>.
+            </p>
+            <ul class="list-disc pl-5 text-slate-700 space-y-1">
+              <li><strong>Pricing Page:</strong> Compare plan features and billing durations at <a href="/pricing">/pricing</a>.</li>
+              <li><strong>Pricing API:</strong> Fetch public plan catalog and module matrix via <code>GET /api/pricing</code>.</li>
+            </ul>
+          </article>
+          -->
+
+          <article id="features" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+            <h3 class="text-lg font-bold text-slate-800 mb-2">10. Features &amp; Modules Overview</h3>
+            <p class="text-slate-700 leading-relaxed mb-3">
+              Browse every DailyBikri module — POS billing, thermal receipts, inventory, barcode studio, customer Khata, purchases, expenses, cash and bank books, double-entry accounting, reports, staff access, and Android sync — at <a href="/features">/features</a>.
+            </p>
+            <ul class="list-disc pl-5 text-slate-700 space-y-1">
+              <li><strong>Features Page:</strong> Full module tour with core workflows and FAQs at <a href="/features">/features</a>.</li>
+              <li><strong>Connected Workspace:</strong> Start with counter billing and add purchases, banking, and accounting as the store grows.</li>
+            </ul>
+          </article>
+        </section>
+
+        <section id="api" aria-labelledby="api-heading" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+          <h2 id="api-heading" class="text-xl font-bold text-slate-900 mb-3">Agent & Developer API Endpoints</h2>
+          <p class="text-slate-700 leading-relaxed mb-3">
+            Autonomous agents and programmatic integrations can interact directly with the DailyBikri REST API:
+          </p>
+          <ul class="list-disc pl-5 text-slate-700 space-y-1 text-xs">
+            <li><code>GET /api/products</code> - Query catalog with category and keyword search filters</li>
+            <li><code>POST /api/products</code> - Add new inventory items with barcode, stock, and pricing</li>
+            <li><code>GET /api/invoices</code> - Retrieve historical invoices and sales records</li>
+            <li><code>POST /api/invoices</code> - Submit new POS checkout transaction</li>
+            <li><code>GET /api/customers</code> - List registered customers and credit balances</li>
+            <li><code>GET /api/customers/:id/khata</code> - View customer ledger passbook and payment history</li>
+            <li><code>POST /api/customers/:id/payment</code> - Record credit repayment (Jama)</li>
+            <li><code>GET /api/dashboard/stats</code> - Get high-level business analytics and low stock warnings</li>
+            <li><code>GET /api/settings</code> - Fetch store credentials and thermal printer settings</li>
+            <li><code>GET /api/support</code> - Retrieve support contact channels and help topics</li>
+            <li><code>POST /api/support</code> - Submit a store support request or callback ticket</li>
+            <li><code>GET /api/pricing</code> - Retrieve subscription pricing plans, billing cycles, and module matrix</li>
+          </ul>
+        </section>
+      </main>
+
+      <footer hidden aria-hidden="true" style="display:none" class="max-w-7xl mx-auto px-4 py-8 border-t border-slate-200 text-xs text-slate-500 text-center">
+        <p>&copy; 2026 DailyBikri Billing & POS System. All rights reserved. Accessible without client-side JavaScript execution.</p>
+      </footer>
+      <!--app-html-end-->
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

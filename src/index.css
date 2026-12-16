@@ -1,0 +1,815 @@
+@import "tailwindcss";
+@plugin "./hero.js";
+@source "../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}";
+
+@theme {
+  --breakpoint-xs: 30rem;
+  --font-sans: 'Roboto', 'Noto Sans', sans-serif;
+  --font-mono: 'Roboto', 'Noto Sans', sans-serif;
+  --font-serif: 'Roboto', 'Noto Sans', sans-serif;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --ezo-accent: #022159;
+  --ezo-accent-hover: #063380;
+  --ezo-accent-fg: #ffffff;
+  --ezo-accent-soft: rgba(2, 33, 89, 0.08);
+  --ezo-accent-border: rgba(2, 33, 89, 0.22);
+  --ezo-accent-ring: rgba(2, 33, 89, 0.2);
+  --ezo-accent-raw: #022159;
+  --ezo-header-bg: #022159;
+  --ezo-header-fg: #ffffff;
+  --ezo-autofill-bg: #ffffff;
+  --ezo-autofill-text: #18181b;
+  --toastify-font-family: var(--font-sans);
+}
+
+@layer base {
+  html {
+    accent-color: var(--ezo-accent);
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    --default-font-family: var(--font-sans);
+    --default-mono-font-family: var(--font-sans);
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-sans);
+  }
+
+  body {
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+}
+
+/* Enforce Roboto uniformly across the entire app shell and toast notifications */
+.dashboard-shell,
+.Toastify__toast {
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background-color: var(--ezo-accent);
+  color: var(--ezo-accent-fg);
+}
+
+/* =========================================================
+   PROJECT-WIDE THEME ACCENT TOKENS
+   ========================================================= */
+.theme-accent,
+.theme-btn,
+button.bg-slate-900:not(.no-theme-accent),
+button.bg-gray-900:not(.no-theme-accent) {
+  background-color: var(--ezo-accent) !important;
+  color: var(--ezo-accent-fg) !important;
+  border-color: var(--ezo-accent) !important;
+}
+
+.theme-accent-hover:hover:not(:disabled),
+.theme-accent-hover:active:not(:disabled),
+.theme-btn:hover:not(:disabled),
+.theme-btn:active:not(:disabled),
+button.bg-slate-900:not(.no-theme-accent):hover:not(:disabled),
+button.bg-slate-900:not(.no-theme-accent):active:not(:disabled),
+button.bg-gray-900:not(.no-theme-accent):hover:not(:disabled),
+button.bg-gray-900:not(.no-theme-accent):active:not(:disabled),
+.active\:bg-black:active:not(.no-theme-accent):not(:disabled),
+.active\:bg-gray-800:active:not(.no-theme-accent):not(:disabled) {
+  background-color: var(--ezo-accent-hover) !important;
+  color: var(--ezo-accent-fg) !important;
+  border-color: var(--ezo-accent-hover) !important;
+}
+
+button.hover\:bg-gray-900:not(.no-theme-accent):hover:not(:disabled),
+button.hover\:bg-gray-900:not(.no-theme-accent):active:not(:disabled) {
+  background-color: var(--ezo-accent) !important;
+  color: var(--ezo-accent-fg) !important;
+  border-color: var(--ezo-accent) !important;
+}
+
+.theme-accent-dot {
+  background-color: currentColor !important;
+}
+
+/* Branded headers (e.g. POS Sales Return header & table header) */
+.bg-\[\#163a63\]:not(#thermal-receipt):not(#thermal-receipt *) {
+  background-color: var(--ezo-header-bg) !important;
+  color: var(--ezo-header-fg) !important;
+}
+
+.bg-\[\#163a63\]:not(#thermal-receipt):not(#thermal-receipt *) .text-white:not(.bg-emerald-600),
+.bg-\[\#163a63\]:not(#thermal-receipt):not(#thermal-receipt *) button:not(.bg-emerald-600) {
+  color: var(--ezo-header-fg) !important;
+}
+
+.accent-\[\#163a63\],
+.accent-gray-900 {
+  accent-color: var(--ezo-accent) !important;
+}
+
+/* Spinners & active focus rings across all screens */
+.border-gray-900:not(#thermal-receipt):not(#thermal-receipt *) {
+  border-color: var(--ezo-accent) !important;
+}
+
+.ring-gray-900:not(#thermal-receipt):not(#thermal-receipt *) {
+  --tw-ring-color: var(--ezo-accent) !important;
+}
+
+.border-gray-900.border-t-transparent {
+  border-top-color: transparent !important;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):focus,
+select:focus,
+textarea:focus,
+.focus\:border-gray-900:focus,
+.focus\:border-blue-600:focus,
+[data-slot="base"]:not([data-invalid="true"]) [data-slot="input-wrapper"][data-focus="true"] {
+  border-color: var(--ezo-accent) !important;
+}
+
+.focus\:ring-gray-900:focus,
+.focus\:ring-blue-500:focus,
+.focus\:ring-purple-500:focus {
+  --tw-ring-color: var(--ezo-accent-ring) !important;
+}
+
+/* =========================================================
+   BROWSER AUTOFILL SURFACE NORMALIZATION
+   ========================================================= */
+input.bg-gray-50,
+input.bg-gray-50\/80,
+input.bg-gray-50\/75,
+input.bg-gray-50\/70,
+input.bg-gray-50\/60,
+input.bg-gray-50\/50,
+input.bg-gray-50\/40,
+textarea.bg-gray-50,
+textarea.bg-gray-50\/70,
+select.bg-gray-50,
+select.bg-gray-50\/70 {
+  --ezo-autofill-bg: #f9fafb;
+}
+
+input.bg-slate-50,
+input.bg-slate-50\/90,
+input.bg-slate-50\/50,
+input.bg-slate-50\/40,
+textarea.bg-slate-50,
+select.bg-slate-50 {
+  --ezo-autofill-bg: #f8fafc;
+}
+
+input.bg-gray-100,
+select.bg-gray-100 {
+  --ezo-autofill-bg: #f3f4f6;
+}
+
+input.bg-slate-100,
+select.bg-slate-100 {
+  --ezo-autofill-bg: #f1f5f9;
+}
+
+input.focus\:bg-white:focus,
+textarea.focus\:bg-white:focus,
+select.focus\:bg-white:focus {
+  --ezo-autofill-bg: #ffffff;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([data-slot="input"]):-webkit-autofill,
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([data-slot="input"]):-webkit-autofill:hover,
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([data-slot="input"]):-webkit-autofill:focus,
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([data-slot="input"]):-webkit-autofill:active,
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([data-slot="input"]):autofill,
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([data-slot="input"]):autofill:hover,
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([data-slot="input"]):autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+textarea:-webkit-autofill:active,
+textarea:autofill,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus,
+select:autofill {
+  --tw-inset-shadow: 0 0 0 1000px var(--ezo-autofill-bg, #ffffff) inset;
+  -webkit-text-fill-color: var(--ezo-autofill-text, #18181b) !important;
+  color: var(--ezo-autofill-text, #18181b) !important;
+  caret-color: var(--ezo-autofill-text, #18181b) !important;
+  -webkit-box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000) !important;
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000) !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  transition: background-color 999999s ease-in-out 0s;
+}
+
+/* Keep HeroUI padded inner inputs transparent on autofill instead of painting a rectangular box inside input-wrapper */
+input[data-slot="input"]:-webkit-autofill,
+input[data-slot="input"]:-webkit-autofill:hover,
+input[data-slot="input"]:-webkit-autofill:focus,
+input[data-slot="input"]:-webkit-autofill:active,
+input[data-slot="input"]:autofill,
+input[data-slot="input"]:autofill:hover,
+input[data-slot="input"]:autofill:focus {
+  -webkit-text-fill-color: var(--ezo-autofill-text, #18181b) !important;
+  color: var(--ezo-autofill-text, #18181b) !important;
+  caret-color: var(--ezo-autofill-text, #18181b) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-box-shadow: none !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  transition: background-color 999999s ease-in-out 0s;
+}
+
+/* =========================================================
+   GLOBAL DARK MODE ENGINE (Excludes physical paper previews)
+   ========================================================= */
+html.dark,
+html.dark body {
+  background-color: #09090b !important;
+  color: #f4f4f5 !important;
+  --ezo-autofill-bg: #141419;
+  --ezo-autofill-text: #f4f4f5;
+}
+
+html.dark input.bg-gray-50,
+html.dark input.bg-gray-50\/80,
+html.dark input.bg-gray-50\/75,
+html.dark input.bg-gray-50\/70,
+html.dark input.bg-gray-50\/60,
+html.dark input.bg-gray-50\/50,
+html.dark input.bg-gray-50\/40,
+html.dark input.bg-slate-50,
+html.dark input.bg-slate-50\/90,
+html.dark input.bg-slate-50\/50,
+html.dark input.bg-slate-50\/40,
+html.dark textarea.bg-gray-50,
+html.dark textarea.bg-gray-50\/70,
+html.dark textarea.bg-slate-50,
+html.dark select.bg-gray-50,
+html.dark select.bg-gray-50\/70,
+html.dark select.bg-slate-50 {
+  --ezo-autofill-bg: #1b1b22;
+}
+
+html.dark input.bg-gray-100,
+html.dark input.bg-slate-100,
+html.dark select.bg-gray-100,
+html.dark select.bg-slate-100 {
+  --ezo-autofill-bg: #09090b;
+}
+
+html.dark input.focus\:bg-white:focus,
+html.dark textarea.focus\:bg-white:focus,
+html.dark select.focus\:bg-white:focus {
+  --ezo-autofill-bg: #141419;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color-scheme: dark;
+}
+
+html.dark option {
+  background-color: #18181b;
+  color: #f4f4f5;
+}
+
+/* Recessed canvas & switcher tracks */
+html.dark .bg-gray-100:not(.theme-swatch):not(:where(#thermal-receipt, #thermal-receipt *)):not(.preserve-light):not(.preserve-light *),
+html.dark .bg-gray-100\/90:not(.preserve-light),
+html.dark .bg-gray-100\/80:not(.preserve-light),
+html.dark .bg-gray-100\/70:not(.preserve-light),
+html.dark .bg-gray-100\/60:not(.preserve-light),
+html.dark .bg-slate-100:not(:where(#thermal-receipt, #thermal-receipt *)):not(.preserve-light) {
+  background-color: #09090b !important;
+}
+
+html.dark .bg-slate-200:not(.preserve-light),
+html.dark .bg-gray-200:not(.preserve-light),
+html.dark .bg-gray-200\/70:not(.preserve-light),
+html.dark .bg-slate-200\/80:not(.preserve-light),
+html.dark .bg-slate-200\/60:not(.preserve-light) {
+  background-color: #1f1f27 !important;
+}
+
+/* Elevated primary cards, sidebar, header, modals & inputs */
+html.dark .bg-white:not(.theme-swatch):not(:where(#thermal-receipt, #thermal-receipt *)):not(.preserve-light):not(.preserve-light *),
+html.dark .bg-white\/95:not(.preserve-light),
+html.dark .bg-white\/90:not(.preserve-light),
+html.dark .focus\:bg-white:focus:not(.preserve-light) {
+  background-color: #141419 !important;
+}
+
+/* Distinct active tab pill inside dark switcher tracks */
+html.dark .bg-slate-100>.bg-white,
+html.dark .bg-gray-100>.bg-white {
+  background-color: #24242d !important;
+}
+
+/* Secondary nested panels, search bars, striped headers */
+html.dark .bg-gray-50:not(:where(#thermal-receipt, #thermal-receipt *)):not(.preserve-light),
+html.dark .bg-gray-50\/80:not(.preserve-light),
+html.dark .bg-gray-50\/75:not(.preserve-light),
+html.dark .bg-gray-50\/70:not(.preserve-light),
+html.dark .bg-gray-50\/60:not(.preserve-light),
+html.dark .bg-gray-50\/50:not(.preserve-light),
+html.dark .bg-gray-50\/40:not(.preserve-light),
+html.dark .bg-slate-50:not(:where(#thermal-receipt, #thermal-receipt *)):not(.preserve-light),
+html.dark .bg-slate-50\/90:not(.preserve-light),
+html.dark .bg-slate-50\/50:not(.preserve-light),
+html.dark .bg-slate-50\/40:not(.preserve-light) {
+  background-color: #1b1b22 !important;
+}
+
+/* Card gradient normalization in dark mode */
+html.dark .from-white {
+  --tw-gradient-from: #141419 !important;
+}
+
+html.dark .to-emerald-50\/20 {
+  --tw-gradient-to: rgba(16, 185, 129, 0.08) !important;
+}
+
+html.dark .to-rose-50\/20 {
+  --tw-gradient-to: rgba(244, 63, 94, 0.08) !important;
+}
+
+html.dark .to-blue-50\/20 {
+  --tw-gradient-to: rgba(59, 130, 246, 0.08) !important;
+}
+
+html.dark .to-amber-50\/20 {
+  --tw-gradient-to: rgba(245, 158, 11, 0.08) !important;
+}
+
+/* Disabled controls */
+html.dark .disabled\:bg-gray-100:disabled {
+  background-color: #202028 !important;
+}
+
+html.dark .disabled\:text-gray-500:disabled {
+  color: #71717a !important;
+}
+
+/* Interactive row/button hover surfaces */
+html.dark .hover\:bg-gray-50:hover:not(:disabled),
+html.dark .hover\:bg-gray-50\/80:hover:not(:disabled),
+html.dark .hover\:bg-gray-50\/70:hover:not(:disabled),
+html.dark .hover\:bg-gray-50\/60:hover:not(:disabled),
+html.dark .hover\:bg-gray-50\/50:hover:not(:disabled),
+html.dark .hover\:bg-slate-50:hover:not(:disabled),
+html.dark .hover\:bg-slate-50\/70:hover:not(:disabled),
+html.dark .hover\:bg-slate-50\/50:hover:not(:disabled),
+html.dark .hover\:bg-gray-100:hover:not(:disabled),
+html.dark .hover\:bg-gray-100\/80:hover:not(:disabled),
+html.dark .hover\:bg-gray-100\/70:hover:not(:disabled),
+html.dark .hover\:bg-slate-100:hover:not(:disabled),
+html.dark .hover\:bg-gray-200:hover:not(:disabled),
+html.dark .hover\:bg-gray-200\/70:hover:not(:disabled),
+html.dark .hover\:bg-slate-200:hover:not(:disabled) {
+  background-color: #272732 !important;
+}
+
+/* Borders & Dividers */
+html.dark .border-gray-100:not(:where(#thermal-receipt, #thermal-receipt *)),
+html.dark .border-gray-200:not(:where(#thermal-receipt, #thermal-receipt *)),
+html.dark .border-gray-200\/90,
+html.dark .border-gray-200\/80,
+html.dark .border-gray-200\/70,
+html.dark .border-gray-200\/60,
+html.dark .border-slate-100:not(:where(#thermal-receipt, #thermal-receipt *)),
+html.dark .border-slate-200:not(:where(#thermal-receipt, #thermal-receipt *)) {
+  border-color: #272732 !important;
+}
+
+html.dark .border-slate-300:not(:where(#thermal-receipt, #thermal-receipt *)),
+html.dark .border-gray-300:not(:where(#thermal-receipt, #thermal-receipt *)) {
+  border-color: #3a3a48 !important;
+}
+
+html.dark .divide-gray-100> :not(:last-child),
+html.dark .divide-gray-200> :not(:last-child),
+html.dark .divide-slate-100> :not(:last-child) {
+  border-color: #272732 !important;
+}
+
+html.dark .hover\:border-gray-300:hover,
+html.dark .hover\:border-gray-400:hover,
+html.dark .hover\:border-slate-300:hover,
+html.dark .hover\:border-slate-400:hover {
+  border-color: #4b4b5c !important;
+}
+
+/* Typography Hierarchy */
+html.dark .text-slate-900:not(:where(#thermal-receipt, #thermal-receipt *)):not(.preserve-light):not(.preserve-light *),
+html.dark .text-gray-950:not(:where(#thermal-receipt, #thermal-receipt *)):not(.preserve-light):not(.preserve-light *),
+html.dark .text-gray-900:not(:where(#thermal-receipt, #thermal-receipt *)):not(.preserve-light):not(.preserve-light *),
+html.dark .text-slate-800:not(:where(#thermal-receipt, #thermal-receipt *)):not(.preserve-light):not(.preserve-light *),
+html.dark .text-gray-800:not(:where(#thermal-receipt, #thermal-receipt *)):not(.preserve-light):not(.preserve-light *) {
+  color: #f4f4f5 !important;
+}
+
+html.dark .text-slate-700:not(:where(#thermal-receipt, #thermal-receipt *)):not(.preserve-light),
+html.dark .text-gray-700:not(:where(#thermal-receipt, #thermal-receipt *)):not(.preserve-light) {
+  color: #e4e4e7 !important;
+}
+
+html.dark .text-slate-600:not(:where(#thermal-receipt, #thermal-receipt *)):not(.preserve-light),
+html.dark .text-gray-600:not(:where(#thermal-receipt, #thermal-receipt *)):not(.preserve-light),
+html.dark .text-slate-500:not(:where(#thermal-receipt, #thermal-receipt *)):not(.preserve-light),
+html.dark .text-gray-500:not(:where(#thermal-receipt, #thermal-receipt *)):not(.preserve-light) {
+  color: #a1a1aa !important;
+}
+
+html.dark .text-slate-400:not(div.bg-slate-900 *):not(div.bg-gray-900 *):not(#thermal-receipt *),
+html.dark .text-gray-400:not(div.bg-slate-900 *):not(div.bg-gray-900 *):not(#thermal-receipt *) {
+  color: #8b8b98 !important;
+}
+
+html.dark .text-gray-300:not(div.bg-gray-900 *):not(div.bg-gray-950 *):not(div.bg-slate-900 *):not(#thermal-receipt *) {
+  color: #52525b !important;
+}
+
+html.dark .hover\:text-slate-900:hover,
+html.dark .hover\:text-gray-950:hover,
+html.dark .hover\:text-gray-900:hover,
+html.dark .hover\:text-gray-800:hover {
+  color: #ffffff !important;
+}
+
+html.dark .hover\:text-gray-700:hover,
+html.dark .hover\:text-gray-600:hover {
+  color: #d4d4d8 !important;
+}
+
+/* Semantic Soft Badges & Alert Surfaces in Dark Mode */
+html.dark .bg-emerald-50:not(#thermal-receipt *),
+html.dark .bg-emerald-50\/90,
+html.dark .bg-emerald-50\/80,
+html.dark .bg-emerald-50\/70,
+html.dark .bg-emerald-50\/50 {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+}
+
+html.dark .bg-emerald-100,
+html.dark .bg-emerald-100\/60 {
+  background-color: rgba(16, 185, 129, 0.22) !important;
+}
+
+html.dark .border-emerald-100,
+html.dark .border-emerald-200,
+html.dark .border-emerald-200\/80 {
+  border-color: rgba(16, 185, 129, 0.34) !important;
+}
+
+html.dark .text-emerald-700:not(#thermal-receipt *),
+html.dark .text-emerald-800:not(#thermal-receipt *),
+html.dark .text-emerald-900:not(#thermal-receipt *),
+html.dark .text-emerald-950:not(#thermal-receipt *) {
+  color: #6ee7b7 !important;
+}
+
+html.dark .bg-blue-50:not(#thermal-receipt *),
+html.dark .bg-blue-50\/70,
+html.dark .bg-blue-50\/60,
+html.dark .bg-blue-50\/50,
+html.dark .bg-blue-50\/40,
+html.dark .bg-blue-50\/30,
+html.dark .bg-indigo-50 {
+  background-color: rgba(59, 130, 246, 0.14) !important;
+}
+
+html.dark .bg-blue-100,
+html.dark .hover\:bg-blue-100:hover {
+  background-color: rgba(59, 130, 246, 0.24) !important;
+}
+
+html.dark .border-blue-100,
+html.dark .border-blue-200,
+html.dark .border-blue-200\/80,
+html.dark .border-blue-200\/60,
+html.dark .border-indigo-200 {
+  border-color: rgba(59, 130, 246, 0.34) !important;
+}
+
+html.dark .text-blue-700:not(#thermal-receipt *),
+html.dark .text-blue-800:not(#thermal-receipt *),
+html.dark .text-blue-900:not(#thermal-receipt *),
+html.dark .text-blue-950:not(#thermal-receipt *),
+html.dark .text-indigo-700:not(#thermal-receipt *) {
+  color: #93c5fd !important;
+}
+
+html.dark .bg-rose-50:not(#thermal-receipt *),
+html.dark .bg-rose-50\/60,
+html.dark .bg-rose-50\/50,
+html.dark .bg-red-50:not(#thermal-receipt *),
+html.dark .bg-red-50\/70,
+html.dark .hover\:bg-rose-50:hover,
+html.dark .hover\:bg-red-50:hover {
+  background-color: rgba(244, 63, 94, 0.15) !important;
+}
+
+html.dark .bg-rose-100 {
+  background-color: rgba(244, 63, 94, 0.24) !important;
+}
+
+html.dark .border-rose-100,
+html.dark .border-rose-200,
+html.dark .border-rose-200\/80,
+html.dark .border-rose-200\/60,
+html.dark .border-red-200\/80 {
+  border-color: rgba(244, 63, 94, 0.35) !important;
+}
+
+html.dark .text-rose-700:not(#thermal-receipt *),
+html.dark .text-rose-800:not(#thermal-receipt *),
+html.dark .text-rose-900:not(#thermal-receipt *),
+html.dark .text-rose-950:not(#thermal-receipt *),
+html.dark .text-red-600:not(#thermal-receipt *),
+html.dark .text-red-700:not(#thermal-receipt *) {
+  color: #fda4af !important;
+}
+
+html.dark .bg-amber-50:not(#thermal-receipt *),
+html.dark .bg-amber-50\/50,
+html.dark .hover\:bg-amber-50:hover {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+}
+
+html.dark .bg-amber-100,
+html.dark .bg-amber-200\/80 {
+  background-color: rgba(245, 158, 11, 0.22) !important;
+}
+
+html.dark .border-amber-100,
+html.dark .border-amber-200,
+html.dark .border-amber-200\/80,
+html.dark .border-amber-200\/90,
+html.dark .border-amber-300 {
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+
+html.dark .text-amber-700:not(#thermal-receipt *),
+html.dark .text-amber-800:not(#thermal-receipt *),
+html.dark .text-amber-900:not(#thermal-receipt *),
+html.dark .text-amber-950:not(#thermal-receipt *) {
+  color: #fcd34d !important;
+}
+
+html.dark .bg-purple-50,
+html.dark .bg-purple-50\/70,
+html.dark .bg-purple-50\/50,
+html.dark .bg-purple-50\/30 {
+  background-color: rgba(168, 85, 247, 0.14) !important;
+}
+
+html.dark .bg-purple-100,
+html.dark .hover\:bg-purple-100:hover,
+html.dark .hover\:bg-purple-100\/70:hover {
+  background-color: rgba(168, 85, 247, 0.24) !important;
+}
+
+html.dark .border-purple-100,
+html.dark .border-purple-200,
+html.dark .border-purple-300 {
+  border-color: rgba(168, 85, 247, 0.35) !important;
+}
+
+html.dark .text-purple-700,
+html.dark .text-purple-800,
+html.dark .text-purple-900,
+html.dark .text-purple-950 {
+  color: #d8b4fe !important;
+}
+
+/* Preserve crisp white thermal receipt & A4 invoice in dark UI */
+html.dark #thermal-receipt,
+html.dark #a4-invoice-print {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: #000000 !important;
+}
+
+/* =========================================================
+   GLOBAL THEME-AWARE HOVER, ACTIVE & INTERACTIVE STATES
+   (Placed after dark-mode overrides to win in both modes)
+   ========================================================= */
+html .theme-text:not(#thermal-receipt) {
+  color: var(--ezo-accent) !important;
+}
+
+html .theme-soft-bg:not(#thermal-receipt) {
+  background-color: var(--ezo-accent-soft) !important;
+  border-color: var(--ezo-accent-border) !important;
+}
+
+html .theme-card-selected:not(#thermal-receipt) {
+  background-color: var(--ezo-accent-soft) !important;
+  border-color: var(--ezo-accent) !important;
+  box-shadow: 0 1px 3px 0 var(--ezo-accent-ring) !important;
+}
+
+html .theme-card-interactive:hover:not(#thermal-receipt),
+html .theme-card-interactive:active:not(#thermal-receipt),
+html .hover\:border-gray-900:hover:not(#thermal-receipt),
+html .hover\:border-slate-900:hover:not(#thermal-receipt),
+html .hover\:border-blue-400:hover:not(#thermal-receipt),
+html .hover\:border-blue-500:hover:not(#thermal-receipt) {
+  border-color: var(--ezo-accent) !important;
+  box-shadow: 0 4px 12px -2px var(--ezo-accent-ring) !important;
+}
+
+html .theme-card-interactive:active:not(#thermal-receipt) {
+  background-color: var(--ezo-accent-soft) !important;
+}
+
+html .group:hover .theme-group-text:not(#thermal-receipt),
+html .group:active .theme-group-text:not(#thermal-receipt) {
+  color: var(--ezo-accent) !important;
+}
+
+html .theme-soft-btn:not(#thermal-receipt) {
+  background-color: var(--ezo-accent-soft) !important;
+  color: var(--ezo-accent) !important;
+  border-color: var(--ezo-accent-border) !important;
+}
+
+html .theme-soft-btn:hover:not(:disabled):not(#thermal-receipt),
+html .theme-soft-btn:active:not(:disabled):not(#thermal-receipt),
+html .group:hover .theme-soft-btn:not(:disabled):not(#thermal-receipt),
+html .group:active .theme-soft-btn:not(:disabled):not(#thermal-receipt) {
+  background-color: var(--ezo-accent) !important;
+  color: var(--ezo-accent-fg) !important;
+  border-color: var(--ezo-accent) !important;
+}
+
+html .theme-hover-item:hover:not(:disabled):not(#thermal-receipt) {
+  background-color: var(--ezo-accent-soft) !important;
+  color: var(--ezo-accent) !important;
+  border-color: var(--ezo-accent-border) !important;
+}
+
+html .theme-hover-item:active:not(:disabled):not(#thermal-receipt) {
+  background-color: var(--ezo-accent-border) !important;
+  color: var(--ezo-accent) !important;
+  border-color: var(--ezo-accent) !important;
+}
+
+html .theme-icon-hover:hover:not(:disabled):not(#thermal-receipt),
+html .theme-icon-hover:active:not(:disabled):not(#thermal-receipt) {
+  background-color: var(--ezo-accent-soft) !important;
+  color: var(--ezo-accent) !important;
+  border-color: var(--ezo-accent-border) !important;
+}
+
+/* Hide scrollbars globally across the project while keeping scroll behavior */
+html,
+body,
+* {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar,
+::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Thermal Printer CSS - 58mm & 80mm support */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #thermal-receipt,
+  #thermal-receipt *,
+  #a4-invoice-print,
+  #a4-invoice-print *,
+  #purchase-doc-print,
+  #purchase-doc-print * {
+    visibility: visible;
+  }
+
+  #a4-invoice-print,
+  #purchase-doc-print {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  #thermal-receipt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 58mm !important;
+    max-width: 58mm !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    font-family: var(--font-sans) !important;
+    font-size: 11px !important;
+    color: #000 !important;
+    background: #fff !important;
+  }
+
+  @page {
+    size: 58mm auto;
+    margin: 0mm;
+  }
+}
+
+/* Global Top Progress Bar Animation for API calls */
+@keyframes global-progress-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  50% {
+    transform: translateX(0%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-global-progress {
+  animation: global-progress-bar 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Layout-matched Skeleton Shimmer (light, dark, & warm landing surfaces) */
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-bone {
+  background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.skeleton-bone-warm {
+  background: linear-gradient(90deg, #ebe5d8 25%, #f5f1e8 50%, #ebe5d8 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+html.dark .skeleton-bone {
+  background: linear-gradient(90deg, #272732 25%, #323240 50%, #272732 75%);
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-bone,
+  .skeleton-bone-warm {
+    animation: none;
+    background: #e5e7eb;
+  }
+
+  .skeleton-bone-warm {
+    background: #ebe5d8;
+  }
+
+  html.dark .skeleton-bone {
+    background: #272732;
+  }
+}

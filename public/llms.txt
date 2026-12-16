@@ -1,0 +1,36 @@
+# DailyBikri Billing & Smart POS System
+
+> Modern, cloud-connected retail point-of-sale (POS) and inventory management system with automated GST calculations, thermal receipt printing, and digital customer Khata (udhaar credit ledger).
+
+## Documentation & Modules
+
+- [POS Billing Terminal](https://dailybikri.com/#pos): Fast barcode checkout, tax calculation (CGST, SGST, IGST), Cash/UPI/Udhaar payment modes.
+- [Inventory Management](https://dailybikri.com/#inventory): SKU barcodes, stock tracking, cost and selling margins, low-stock alerts.
+- [Customer Khata](https://dailybikri.com/#khata): Digital credit passbook, payment recording (Jama), automated WhatsApp reminders with UPI intent.
+- [Invoices & Sales](https://dailybikri.com/#invoices): Auditable sales invoices, reprintable thermal bills, tax splits.
+- [Analytics Dashboard](https://dailybikri.com/#dashboard): Gross sales revenue, total invoices, pending udhaar, low stock warnings.
+- [Android App Download (APK)](https://dailybikri.com/download): Direct Android APK installer and QR code for mobile POS and Khata.
+<!-- Hidden while public pricing page is disabled:
+- [Pricing Plans](https://dailybikri.com/pricing): Base, Standard, and Enterprise subscription pricing, billing durations, and 15-day free trial comparison.
+-->
+- [Features & Modules](https://dailybikri.com/features): Complete module tour covering POS billing, thermal receipts, inventory, barcode studio, customer Khata, purchases, expenses, banking, accounting, reports, staff, and Android sync.
+- [Support & Help Center](https://dailybikri.com/support): Support ticket submission, setup guides for 58mm/80mm printers, GST billing, Khata, and APK sync.
+- [Settings](https://dailybikri.com/#settings): Store details, GSTIN, UPI VPA, 58mm/80mm thermal printer format.
+
+## API Endpoints
+
+- `GET /api/apk/latest`: Metadata for the latest Android APK build
+- `GET /api/apk/download`: Direct download or redirect for the latest Android APK
+- `GET /api/pricing`: Public subscription plans, 15-day trial metadata, and module matrix
+- `GET /api/support`: Public support desk metadata, hours, and topic list
+- `POST /api/support`: Submit a public support ticket or callback request
+
+- `GET /api/products`: List and search catalog products
+- `POST /api/products`: Create a new inventory product
+- `GET /api/invoices`: View historical sales invoices
+- `POST /api/invoices`: Create POS invoice and auto-decrement stock
+- `GET /api/customers`: View customer accounts and credit balances
+- `GET /api/customers/:id/khata`: Retrieve customer ledger transactions
+- `POST /api/customers/:id/payment`: Record customer credit payment
+- `GET /api/dashboard/stats`: Retrieve business analytics and KPIs
+- `GET /api/settings`: Retrieve store and hardware configuration
