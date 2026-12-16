@@ -26,7 +26,6 @@ import {
 import { isTabAllowedForRole } from '../src/utils/roles.js';
 import { isTabAllowedForRole as mobileIsTabAllowedForRole } from '../mobile/src/utils/roles.ts';
 import { resolveSyncDomainsForTab } from '../src/utils/liveSync.js';
-import Supplier from '../server/models/Supplier.js';
 
 const SUPPLIER_TABS = [
   'suppliers',
@@ -215,7 +214,7 @@ test('computeSupplierPaymentHistory & computeSupplierPurchaseHistory filter accu
   assert.equal(histWeb.summary.totalUnits, 10);
 });
 
-test('supplier routes, role permissions, liveSync & Supplier Mongoose schema are aligned', () => {
+test('supplier routes, role permissions, liveSync & Supplier MySQL schema are aligned', () => {
   for (const tab of SUPPLIER_TABS) {
     assert.equal(VALID_ROUTES.includes(tab), true, `VALID_ROUTES missing ${tab}`);
     assert.equal(getRequestedRouteFromLocation(`/${tab}`, ''), tab);
@@ -235,24 +234,26 @@ test('supplier routes, role permissions, liveSync & Supplier Mongoose schema are
     assert.equal(domains.includes('purchases'), true, `liveSync ${tab} missing purchases`);
   }
 
-  for (const field of [
-    'contactPerson',
-    'altPhone',
+  const sql = fs.readFileSync(path.resolve('server-mysql/migrations/001_initial_schema.sql'), 'utf8');
+  const suppliersSql = sql.match(/CREATE TABLE IF NOT EXISTS suppliers \(([\s\S]*?)\) ENGINE=InnoDB/i)?.[1] || '';
+  for (const col of [
+    'contact_person',
+    'alt_phone',
     'pan',
     'city',
     'state',
     'pincode',
-    'paymentTerms',
-    'creditLimit',
-    'bankName',
-    'accountNumber',
-    'ifscCode',
-    'upiId',
+    'payment_terms',
+    'credit_limit',
+    'bank_name',
+    'account_number',
+    'ifsc_code',
+    'upi_id',
     'status',
-    'openingBalance',
+    'opening_balance',
     'balance'
   ]) {
-    assert.ok(Supplier.schema.paths[field], `Supplier schema missing ${field}`);
+    assert.match(suppliersSql, new RegExp(`\\b${col}\\b`), `suppliers table missing ${col}`);
   }
 });
 

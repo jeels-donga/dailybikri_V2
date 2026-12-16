@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 
 import {
@@ -33,11 +35,6 @@ import {
   resolveSyncDomainsForScope,
   resolveSyncDomainsForTab
 } from '../src/utils/liveSync.js';
-
-import Expense from '../server/models/Expense.js';
-import ExpenseCategory from '../server/models/ExpenseCategory.js';
-import RecurringExpense from '../server/models/RecurringExpense.js';
-import Settings from '../server/models/Settings.js';
 
 const EXPENSE_TABS = [
   'expenses',
@@ -163,7 +160,7 @@ test('computeExpenseReport breaks down categories, modes, vendors, trend & match
   assert.equal(DEFAULT_EXPENSE_CATEGORIES.length, 10);
 });
 
-test('expense routes, role permissions, liveSync & Mongoose models are aligned across web and mobile', () => {
+test('expense routes, role permissions, liveSync & MySQL schema are aligned across web and mobile', () => {
   for (const tab of EXPENSE_TABS) {
     assert.equal(VALID_ROUTES.includes(tab), true, `VALID_ROUTES missing ${tab}`);
     assert.equal(getRequestedRouteFromLocation(`/${tab}`, ''), tab);
@@ -187,15 +184,22 @@ test('expense routes, role permissions, liveSync & Mongoose models are aligned a
   assert.equal(ALL_SYNC_DOMAINS.includes('recurringExpenses'), true);
   assert.equal(resolveSyncDomainsForScope('expenses').includes('expenseCategories'), true);
 
-  for (const f of ['expenseNumber', 'title', 'categoryName', 'totalAmount', 'paymentMode', 'paymentStatus', 'isRecurringGenerated']) {
-    assert.ok(Expense.schema.paths[f], `Expense schema missing ${f}`);
+  const sql = fs.readFileSync(path.resolve('server-mysql/migrations/001_initial_schema.sql'), 'utf8');
+  const tableDef = (name) => sql.match(new RegExp(`CREATE TABLE IF NOT EXISTS ${name} \\(([\\s\\S]*?)\\) ENGINE=InnoDB`, 'i'))?.[1] || '';
+
+  const expSql = tableDef('expenses');
+  for (const col of ['expense_number', 'title', 'category_name', 'total_amount', 'payment_mode', 'payment_status', 'is_recurring_generated']) {
+    assert.match(expSql, new RegExp(`\\b${col}\\b`), `expenses missing ${col}`);
   }
-  for (const f of ['name', 'color', 'monthlyBudget', 'isTaxDeductible', 'status']) {
-    assert.ok(ExpenseCategory.schema.paths[f], `ExpenseCategory schema missing ${f}`);
+  const catSql = tableDef('expense_categories');
+  for (const col of ['name', 'color', 'monthly_budget', 'is_tax_deductible', 'status']) {
+    assert.match(catSql, new RegExp(`\\b${col}\\b`), `expense_categories missing ${col}`);
   }
-  for (const f of ['templateName', 'title', 'frequency', 'nextRunDate', 'status', 'totalAmount']) {
-    assert.ok(RecurringExpense.schema.paths[f], `RecurringExpense schema missing ${f}`);
+  const recSql = tableDef('recurring_expenses');
+  for (const col of ['template_name', 'title', 'frequency', 'next_run_date', 'status', 'total_amount']) {
+    assert.match(recSql, new RegExp(`\\b${col}\\b`), `recurring_expenses missing ${col}`);
   }
-  assert.ok(Settings.schema.paths.expensePrefix);
-  assert.ok(Settings.schema.paths.expenseCounter);
+  const settingsSql = tableDef('settings');
+  assert.match(settingsSql, /\bexpense_prefix\b/);
+  assert.match(settingsSql, /\bexpense_counter\b/);
 });

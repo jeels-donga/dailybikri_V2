@@ -22,7 +22,6 @@ import {
   resolveThemePalette,
   sanitizeHexColor,
 } from '../src/utils/theme.js';
-import Settings from '../server/models/Settings.js';
 
 test('default theme color matches DailyBikri logo navy and includes orange preset', () => {
   const logoSvg = fs.readFileSync(path.resolve('public/logo.svg'), 'utf8');
@@ -179,7 +178,8 @@ test('unauthenticated sessions (login/signup) always use logo brand theme instea
 });
 
 test('backend, CSS, HTML, and mobile theme defaults stay aligned with logo navy', () => {
-  assert.equal(Settings.schema.path('themeColor').defaultValue, '#022159');
+  const schemaSql = fs.readFileSync(path.resolve('server-mysql/migrations/001_initial_schema.sql'), 'utf8');
+  assert.match(schemaSql, /CREATE TABLE IF NOT EXISTS settings[\s\S]*?\btheme_color\s+VARCHAR\(20\)\s+NOT NULL\s+DEFAULT\s+'#022159'/);
 
   const indexCss = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
   assert.match(indexCss, /--ezo-accent:\s*#022159;/);
@@ -213,7 +213,7 @@ test('backend, CSS, HTML, and mobile theme defaults stay aligned with logo navy'
   const mobileContext = fs.readFileSync(path.resolve('mobile/src/context/ThemeContext.tsx'), 'utf8');
   assert.match(mobileContext, /getAuthToken/);
 
-  const serverIndex = fs.readFileSync(path.resolve('server/index.js'), 'utf8');
-  assert.match(serverIndex, /BRAND_DEFAULT_THEME_COLOR = '#022159'/);
-  assert.match(serverIndex, /ensureMigratedStoreSettings/);
+  const settingsRoutes = fs.readFileSync(path.resolve('server-mysql/routes/settings.js'), 'utf8');
+  assert.match(settingsRoutes, /BRAND_DEFAULT_THEME_COLOR = '#022159'/);
+  assert.match(settingsRoutes, /ensureMigratedStoreSettings/);
 });

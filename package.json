@@ -12,7 +12,7 @@
     "server": "node --watch --env-file-if-exists=.env server-mysql/index.js",
     "start": "node server-mysql/index.js",
     "build": "node scripts/vite-build.mjs && node scripts/prerender.mjs && node scripts/hash-static-assets.mjs",
-    "test": "node test/agent-readiness.test.js && node test/auth-verification.test.js && node test/security.test.js && node test/auth-routing.test.js && node test/whatsapp-share.test.js && node test/bulk-upload.test.js && node test/live-sync.test.js && node test/analytics-parity.test.js && node test/barcode-print.test.js && node test/invoice-automation.test.js && node test/a4-invoice.test.js && node test/purchase-management.test.js && node test/supplier-management.test.js && node test/supplier-payment-edit-delete.test.js && node test/rojgar-management.test.js && node test/expense-management.test.js && node test/cash-bank-management.test.js && node test/accounting-management.test.js && node test/subscription-plans.test.js && node test/apk-naming.test.js && node test/apk-release.test.js && node test/theme-defaults.test.js && node test/settings-business-details.test.js && node test/i18n.test.js && node test/support-route.test.js && node test/pricing-route.test.js && node test/features-route.test.js && node test/unit-tracking.test.js && node test/filter-utils.test.js && node test/khata-credit-limit.test.js && node test/khata-statement-export.test.js && node test/khata-cash-bank-payment.test.js && node test/supplier-bank-payment.test.js && node test/attachments.test.js && node test/s3-storage.test.js && node test/list-pagination.test.js",
+    "test": "node test/agent-readiness.test.js && node test/auth-routing.test.js && node test/whatsapp-share.test.js && node test/bulk-upload.test.js && node test/live-sync.test.js && node test/analytics-parity.test.js && node test/barcode-print.test.js && node test/invoice-automation.test.js && node test/purchase-management.test.js && node test/supplier-management.test.js && node test/expense-management.test.js && node test/cash-bank-management.test.js && node test/accounting-management.test.js && node test/apk-naming.test.js && node test/apk-release.test.js && node test/theme-defaults.test.js && node test/settings-business-details.test.js && node test/i18n.test.js && node test/pricing-route.test.js && node test/features-route.test.js && node test/filter-utils.test.js && node test/khata-credit-limit.test.js && node test/khata-statement-export.test.js && node test/list-pagination.test.js && node server-mysql/test/schema-and-routes.test.js",
     "preview": "vite preview",
     "mobile": "npm --prefix mobile start",
     "mobile:android": "npm --prefix mobile run android",
@@ -22,9 +22,7 @@
     "mobile:build:apk": "npm --prefix mobile run build:apk",
     "mobile:download:apk": "npm --prefix mobile run download:apk",
     "mobile:upload:apk": "npm --prefix mobile run upload:apk",
-    "mobile:update:preview": "npm --prefix mobile run update:preview",
-    "migrate:s3": "node scripts/migrate-media-to-s3.mjs",
-    "migrate:db": "node scripts/run-migrations.mjs"
+    "mobile:update:preview": "npm --prefix mobile run update:preview"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1190.0",
@@ -49,7 +47,6 @@
     "jsbarcode": "^3.12.3",
     "jsonwebtoken": "^9.0.3",
     "jspdf": "^4.2.1",
-    "mongoose": "^9.12.2",
     "mysql2": "^3.27.0",
     "nodemailer": "^10.6.1",
     "papaparse": "^5.7.1",

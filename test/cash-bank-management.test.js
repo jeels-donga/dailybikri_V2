@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 
 import {
@@ -30,11 +32,6 @@ import {
   resolveSyncDomainsForScope,
   resolveSyncDomainsForTab
 } from '../src/utils/liveSync.js';
-
-import FinancialAccount from '../server/models/FinancialAccount.js';
-import CashBankTransaction from '../server/models/CashBankTransaction.js';
-import DailyClosing from '../server/models/DailyClosing.js';
-import Settings from '../server/models/Settings.js';
 
 const CASH_BANK_TABS = [
   'cash-transactions',
@@ -152,7 +149,7 @@ test('computeDailyClosingSummary & denomination counter compute variance accurat
   assert.equal(webDay.totalClosingLiquidity, 8100);
 });
 
-test('cash & bank routes, roles, liveSync & Mongoose models are aligned across web and mobile', () => {
+test('cash & bank routes, roles, liveSync & MySQL schema are aligned across web and mobile', () => {
   for (const tab of CASH_BANK_TABS) {
     assert.equal(VALID_ROUTES.includes(tab), true, `VALID_ROUTES missing ${tab}`);
     assert.equal(getRequestedRouteFromLocation(`/${tab}`, ''), tab);
@@ -177,15 +174,22 @@ test('cash & bank routes, roles, liveSync & Mongoose models are aligned across w
   assert.equal(ALL_SYNC_DOMAINS.includes('dailyClosings'), true);
   assert.equal(resolveSyncDomainsForScope('cashBank').includes('financialAccounts'), true);
 
-  for (const f of ['accountType', 'name', 'bankName', 'accountNumber', 'ifscCode', 'upiId', 'openingBalance', 'currentBalance']) {
-    assert.ok(FinancialAccount.schema.paths[f], `FinancialAccount missing ${f}`);
+  const sql = fs.readFileSync(path.resolve('server-mysql/migrations/001_initial_schema.sql'), 'utf8');
+  const tableDef = (name) => sql.match(new RegExp(`CREATE TABLE IF NOT EXISTS ${name} \\(([\\s\\S]*?)\\) ENGINE=InnoDB`, 'i'))?.[1] || '';
+
+  const accountsSql = tableDef('financial_accounts');
+  for (const col of ['account_type', 'name', 'bank_name', 'account_number', 'ifsc_code', 'upi_id', 'opening_balance', 'current_balance']) {
+    assert.match(accountsSql, new RegExp(`\\b${col}\\b`), `financial_accounts missing ${col}`);
   }
-  for (const f of ['entryNumber', 'txnType', 'direction', 'amount', 'accountId', 'targetAccountId']) {
-    assert.ok(CashBankTransaction.schema.paths[f], `CashBankTransaction missing ${f}`);
+  const txSql = tableDef('cash_bank_transactions');
+  for (const col of ['entry_number', 'txn_type', 'direction', 'amount', 'account_id', 'target_account_id']) {
+    assert.match(txSql, new RegExp(`\\b${col}\\b`), `cash_bank_transactions missing ${col}`);
   }
-  for (const f of ['dateKey', 'openingCash', 'expectedClosingCash', 'countedCash', 'cashVariance', 'totalClosingLiquidity']) {
-    assert.ok(DailyClosing.schema.paths[f], `DailyClosing missing ${f}`);
+  const closingSql = tableDef('daily_closings');
+  for (const col of ['date_key', 'opening_cash', 'expected_closing_cash', 'counted_cash', 'cash_variance', 'total_closing_liquidity']) {
+    assert.match(closingSql, new RegExp(`\\b${col}\\b`), `daily_closings missing ${col}`);
   }
-  assert.ok(Settings.schema.paths.cashBankPrefix);
-  assert.ok(Settings.schema.paths.cashBankCounter);
+  const settingsSql = tableDef('settings');
+  assert.match(settingsSql, /\bcash_bank_prefix\b/);
+  assert.match(settingsSql, /\bcash_bank_counter\b/);
 });

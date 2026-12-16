@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 
 import {
@@ -36,11 +38,6 @@ import {
   resolveSyncDomainsForScope,
   resolveSyncDomainsForTab
 } from '../src/utils/liveSync.js';
-
-import LedgerAccount from '../server/models/LedgerAccount.js';
-import JournalEntry from '../server/models/JournalEntry.js';
-import AccountNote from '../server/models/AccountNote.js';
-import Settings from '../server/models/Settings.js';
 
 const ACCOUNTING_TABS = [
   'chart-of-accounts',
@@ -343,23 +340,20 @@ test('Accounting routes, role access controls, and liveSync domains are wired co
   );
 });
 
-test('Accounting Mongoose schemas include required double-entry and Settings fields', () => {
-  assert.ok(LedgerAccount.schema.path('code'));
-  assert.ok(LedgerAccount.schema.path('accountType'));
-  assert.ok(LedgerAccount.schema.path('normalBalance'));
+test('Accounting MySQL schema includes required double-entry and Settings columns', () => {
+  const sql = fs.readFileSync(path.resolve('server-mysql/migrations/001_initial_schema.sql'), 'utf8');
+  const tableDef = (name) => sql.match(new RegExp(`CREATE TABLE IF NOT EXISTS ${name} \\(([\\s\\S]*?)\\) ENGINE=InnoDB`, 'i'))?.[1] || '';
 
-  assert.ok(JournalEntry.schema.path('entryNumber'));
-  assert.ok(JournalEntry.schema.path('lines'));
-  assert.ok(JournalEntry.schema.path('totalDebit'));
-  assert.ok(JournalEntry.schema.path('totalCredit'));
+  const ledgerSql = tableDef('ledger_accounts');
+  for (const col of ['code', 'account_type', 'normal_balance']) assert.match(ledgerSql, new RegExp(`\\b${col}\\b`));
 
-  assert.ok(AccountNote.schema.path('noteNumber'));
-  assert.ok(AccountNote.schema.path('noteType'));
-  assert.ok(AccountNote.schema.path('partyType'));
-  assert.ok(AccountNote.schema.path('adjustPartyLedger'));
+  const journalSql = tableDef('journal_entries');
+  for (const col of ['entry_number', 'total_debit', 'total_credit']) assert.match(journalSql, new RegExp(`\\b${col}\\b`));
+  assert.ok(tableDef('journal_entry_lines'), 'journal_entry_lines table must exist');
 
-  assert.ok(Settings.schema.path('journalPrefix'));
-  assert.ok(Settings.schema.path('journalCounter'));
-  assert.ok(Settings.schema.path('notePrefix'));
-  assert.ok(Settings.schema.path('noteCounter'));
+  const noteSql = tableDef('account_notes');
+  for (const col of ['note_number', 'note_type', 'party_type', 'adjust_party_ledger']) assert.match(noteSql, new RegExp(`\\b${col}\\b`));
+
+  const settingsSql = tableDef('settings');
+  for (const col of ['journal_prefix', 'journal_counter', 'note_prefix', 'note_counter']) assert.match(settingsSql, new RegExp(`\\b${col}\\b`));
 });

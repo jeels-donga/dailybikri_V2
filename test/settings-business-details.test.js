@@ -4,7 +4,6 @@ import path from 'node:path';
 import test from 'node:test';
 import { createRequire } from 'node:module';
 
-import Settings from '../server/models/Settings.js';
 import {
   BUSINESS_TYPE_OPTIONS,
   BUSINESS_CATEGORY_OPTIONS,
@@ -23,21 +22,15 @@ import { HI_TRANSLATIONS } from '../shared/i18n/hi.js';
 
 const require = createRequire(import.meta.url);
 
-test('Settings Mongoose schema and server /api/settings support businessType and businessCategory', () => {
-  const typePath = Settings.schema.path('businessType');
-  const categoryPath = Settings.schema.path('businessCategory');
+test('Settings MySQL schema and server /api/settings support businessType and businessCategory', () => {
+  const schemaSql = fs.readFileSync(path.resolve('server-mysql/migrations/001_initial_schema.sql'), 'utf8');
+  assert.match(schemaSql, /CREATE TABLE IF NOT EXISTS settings[\s\S]*?\bbusiness_type\s+VARCHAR\(120\)\s+NOT NULL\s+DEFAULT\s+''/);
+  assert.match(schemaSql, /CREATE TABLE IF NOT EXISTS settings[\s\S]*?\bbusiness_category\s+VARCHAR\(120\)\s+NOT NULL\s+DEFAULT\s+''/);
 
-  assert.ok(typePath, 'Settings schema must define businessType');
-  assert.ok(categoryPath, 'Settings schema must define businessCategory');
-  assert.equal(typePath.instance, 'String');
-  assert.equal(categoryPath.instance, 'String');
-  assert.equal(typePath.defaultValue, '');
-  assert.equal(categoryPath.defaultValue, '');
-
-  const serverIndex = fs.readFileSync(path.resolve('server/index.js'), 'utf8');
-  assert.match(serverIndex, /SETTINGS_ALLOWED_FIELDS\s*=\s*\[[\s\S]*?'businessType'[\s\S]*?'businessCategory'[\s\S]*?\]/);
-  assert.match(serverIndex, /updateData\.businessType\s*!==\s*undefined/);
-  assert.match(serverIndex, /updateData\.businessCategory\s*!==\s*undefined/);
+  const settingsRoutes = fs.readFileSync(path.resolve('server-mysql/routes/settings.js'), 'utf8');
+  assert.match(settingsRoutes, /SETTINGS_ALLOWED_FIELDS\s*=\s*\[[\s\S]*?'businessType'[\s\S]*?'businessCategory'[\s\S]*?\]/);
+  assert.match(settingsRoutes, /updateData\.businessType\s*!==\s*undefined/);
+  assert.match(settingsRoutes, /updateData\.businessCategory\s*!==\s*undefined/);
 });
 
 test('shared and mobile businessOptions stay aligned and resolveBusinessOptions preserves custom values', () => {
@@ -229,9 +222,9 @@ test('country phone validation enforces +91 10-digit India rule and country-spec
   assert.ok(GU_TRANSLATIONS['PAN must be 10 characters (e.g. ABCDE1234F).']);
   assert.ok(HI_TRANSLATIONS['PAN must be 10 characters (e.g. ABCDE1234F).']);
 
-  const serverIndex = fs.readFileSync(path.resolve('server/index.js'), 'utf8');
-  assert.match(serverIndex, /if \(updateData\.email !== undefined\)[\s\S]*isValidEmail\(cleanEmail\)/);
-  assert.match(serverIndex, /if \(updateData\.pan !== undefined\)[\s\S]*\[A-Z\]\{5\}\[0-9\]\{4\}\[A-Z\]/);
+  const settingsRoutes = fs.readFileSync(path.resolve('server-mysql/routes/settings.js'), 'utf8');
+  assert.match(settingsRoutes, /if \(updateData\.email !== undefined\)[\s\S]*\/\^\[\^\\s@\]\+@\[\^\\s@\]\+\\\.\[\^\\s@\]\+\$\//);
+  assert.match(settingsRoutes, /if \(updateData\.pan !== undefined\)[\s\S]*\[A-Z\]\{5\}\[0-9\]\{4\}\[A-Z\]/);
 
   // Mobile phoneCountries.ts stays aligned with shared/phoneCountries.js and mobile SettingsScreen wires PhoneInputField + guards
   const tsPath = path.resolve('mobile/node_modules/typescript/lib/typescript.js');

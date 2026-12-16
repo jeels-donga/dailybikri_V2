@@ -19,7 +19,6 @@ import {
 } from '../shared/i18n/index.js';
 import { GU_TRANSLATIONS } from '../shared/i18n/gu.js';
 import { HI_TRANSLATIONS } from '../shared/i18n/hi.js';
-import Settings from '../server/models/Settings.js';
 
 const require = createRequire(import.meta.url);
 
@@ -158,12 +157,11 @@ test('session language resolution keeps English default on fresh/logged-out sess
 });
 
 test('backend Settings schema, API allowlist, HTML/CSS fonts, and mobile i18n core stay aligned', () => {
-  const languagePath = Settings.schema.path('language');
-  assert.equal(languagePath.defaultValue, 'en');
-  assert.deepEqual(languagePath.enumValues, ['en', 'gu', 'hi']);
+  const schemaSql = fs.readFileSync(path.resolve('server-mysql/migrations/001_initial_schema.sql'), 'utf8');
+  assert.match(schemaSql, /CREATE TABLE IF NOT EXISTS settings[\s\S]*?\blanguage\s+ENUM\('en','gu','hi'\)\s+NOT NULL\s+DEFAULT\s+'en'/);
 
-  const serverIndex = fs.readFileSync(path.resolve('server/index.js'), 'utf8');
-  assert.match(serverIndex, /SETTINGS_ALLOWED_FIELDS\s*=\s*\[[\s\S]*?'language'[\s\S]*?\]/);
+  const settingsRoutes = fs.readFileSync(path.resolve('server-mysql/routes/settings.js'), 'utf8');
+  assert.match(settingsRoutes, /SETTINGS_ALLOWED_FIELDS\s*=\s*\[[\s\S]*?'language'[\s\S]*?\]/);
 
   const indexHtml = fs.readFileSync(path.resolve('index.html'), 'utf8');
   assert.match(indexHtml, /Noto\+Sans\+Devanagari/);

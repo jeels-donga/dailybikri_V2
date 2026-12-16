@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 
 import {
@@ -34,12 +36,6 @@ import {
   resolveSyncDomainsForTab
 } from '../src/utils/liveSync.js';
 
-import Supplier from '../server/models/Supplier.js';
-import SupplierLedgerEntry from '../server/models/SupplierLedgerEntry.js';
-import Purchase from '../server/models/Purchase.js';
-import PurchaseReturn from '../server/models/PurchaseReturn.js';
-import PurchasePayment from '../server/models/PurchasePayment.js';
-import Settings from '../server/models/Settings.js';
 import {
   createPurchaseForUser,
   updatePurchaseForUser,
@@ -48,7 +44,7 @@ import {
   deletePurchasePaymentForUser,
   createPurchaseReturnForUser,
   deletePurchaseReturnForUser
-} from '../server/utils/purchaseService.js';
+} from '../server-mysql/services/purchaseService.js';
 
 test('computePurchaseBreakdown computes exclusive/inclusive GST, discounts, freight & matches mobile', () => {
   const input = {
@@ -435,15 +431,14 @@ test('Purchase Management routes, role permissions, and live-sync scopes are ali
   assert.ok(resolveSyncDomainsForTab('purchase-history').includes('purchaseReturns'));
 });
 
-test('Purchase Management Mongoose models and server service exports are valid', () => {
-  assert.equal(Supplier.modelName, 'Supplier');
-  assert.equal(SupplierLedgerEntry.modelName, 'SupplierLedgerEntry');
-  assert.equal(Purchase.modelName, 'Purchase');
-  assert.equal(PurchaseReturn.modelName, 'PurchaseReturn');
-  assert.equal(PurchasePayment.modelName, 'PurchasePayment');
-
-  assert.equal(Settings.schema.path('purchasePrefix').defaultValue, 'PUR');
-  assert.equal(Settings.schema.path('purchaseCounter').defaultValue, 1000);
+test('Purchase Management MySQL schema and server service exports are valid', () => {
+  const sql = fs.readFileSync(path.resolve('server-mysql/migrations/001_initial_schema.sql'), 'utf8');
+  for (const tbl of ['suppliers', 'supplier_ledger_entries', 'purchases', 'purchase_returns', 'purchase_payments']) {
+    assert.match(sql, new RegExp(`CREATE TABLE IF NOT EXISTS ${tbl}\\b`), `Missing table ${tbl}`);
+  }
+  const settingsSql = sql.match(/CREATE TABLE IF NOT EXISTS settings \(([\s\S]*?)\) ENGINE=InnoDB/i)?.[1] || '';
+  assert.match(settingsSql, /\bpurchase_prefix\s+VARCHAR\(24\)\s+NOT NULL\s+DEFAULT\s+'PUR'/);
+  assert.match(settingsSql, /\bpurchase_counter\s+INT\s+NOT NULL\s+DEFAULT\s+1000/);
 
   assert.equal(typeof createPurchaseForUser, 'function');
   assert.equal(typeof updatePurchaseForUser, 'function');

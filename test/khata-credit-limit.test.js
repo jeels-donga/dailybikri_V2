@@ -3,24 +3,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-import Customer from '../server/models/Customer.js';
-import Invoice from '../server/models/Invoice.js';
 import { evaluateCustomerCreditLimit } from '../shared/invoiceAutomation.js';
 import { evaluateCustomerCreditLimit as mobileEvaluateCustomerCreditLimit } from '../mobile/src/utils/invoiceAutomation.ts';
 
-test('Customer and Invoice Mongoose schemas define creditLimit and override audit metadata', () => {
-  const creditLimitPath = Customer.schema.path('creditLimit');
-  assert.ok(creditLimitPath, 'Customer schema must define creditLimit');
-  assert.equal(creditLimitPath.instance, 'Number');
-  assert.equal(creditLimitPath.defaultValue, 0);
+test('Customer and Invoice MySQL schema define credit_limit and override audit metadata', () => {
+  const sql = fs.readFileSync(path.resolve('server-mysql/migrations/001_initial_schema.sql'), 'utf8');
+  const customersSql = sql.match(/CREATE TABLE IF NOT EXISTS customers \(([\s\S]*?)\) ENGINE=InnoDB/i)?.[1] || '';
+  const invoicesSql = sql.match(/CREATE TABLE IF NOT EXISTS invoices \(([\s\S]*?)\) ENGINE=InnoDB/i)?.[1] || '';
 
-  const overrideFlagPath = Invoice.schema.path('creditLimitOverride');
-  const approvedByPath = Invoice.schema.path('creditLimitApprovedBy');
-  assert.ok(overrideFlagPath, 'Invoice schema must define creditLimitOverride');
-  assert.equal(overrideFlagPath.instance, 'Boolean');
-  assert.equal(overrideFlagPath.defaultValue, false);
-  assert.ok(approvedByPath, 'Invoice schema must define creditLimitApprovedBy');
-  assert.equal(approvedByPath.instance, 'String');
+  assert.match(customersSql, /\bcredit_limit\s+DECIMAL\(14,2\)\s+NOT NULL\s+DEFAULT\s+0\.00/);
+  assert.match(invoicesSql, /\bcredit_limit_override\s+TINYINT\(1\)\s+NOT NULL\s+DEFAULT\s+0/);
+  assert.match(invoicesSql, /\bcredit_limit_approved_by\s+VARCHAR\(160\)\s+NOT NULL\s+DEFAULT\s+''/);
 });
 
 test('evaluateCustomerCreditLimit enforces exact threshold, floating-point rounding, and edit adjustments across web and mobile', () => {
@@ -61,17 +54,16 @@ test('evaluateCustomerCreditLimit enforces exact threshold, floating-point round
 });
 
 test('Backend enforces customer credit limit before mutating stock/units and requires Admin confirmation or verified override token', () => {
-  const serverCode = fs.readFileSync(path.resolve('server/index.js'), 'utf8');
+  const salesCode = fs.readFileSync(path.resolve('server-mysql/routes/sales.js'), 'utf8');
+  const authCode = fs.readFileSync(path.resolve('server-mysql/routes/authAndUsers.js'), 'utf8');
 
-  // validateCustomerPayload + POST/PUT customers support creditLimit
-  assert.match(serverCode, /Customer\.create\(\{[\s\S]*?creditLimit:\s*validated\.creditLimit/);
-  assert.match(serverCode, /if \(req\.body\?\.creditLimit !== undefined\) customer\.creditLimit = validated\.creditLimit;/);
+  assert.match(salesCode, /salesRepo\.createCustomer\(\{[\s\S]*?creditLimit:\s*validated\.creditLimit/);
+  assert.match(salesCode, /if \(req\.body\?\.creditLimit !== undefined\) patch\.creditLimit = validated\.creditLimit;/);
 
-  // createFinalInvoiceForUser runs assertCustomerCreditLimitOrOverride BEFORE allocateUnitsForSale and adjustStockForItems
-  const fnStart = serverCode.indexOf('async function createFinalInvoiceForUser');
-  const fnEnd = serverCode.indexOf("app.post('/api/invoices'", fnStart);
+  const fnStart = salesCode.indexOf('export async function createFinalInvoiceForUser');
+  const fnEnd = salesCode.indexOf("router.post('/api/invoices'", fnStart);
   assert.ok(fnStart > -1 && fnEnd > fnStart);
-  const createFnSlice = serverCode.slice(fnStart, fnEnd);
+  const createFnSlice = salesCode.slice(fnStart, fnEnd);
   const creditCheckIdx = createFnSlice.indexOf('assertCustomerCreditLimitOrOverride');
   const allocUnitsIdx = createFnSlice.indexOf('allocateUnitsForSale');
   const adjustStockIdx = createFnSlice.indexOf('adjustStockForItems');
@@ -79,25 +71,23 @@ test('Backend enforces customer credit limit before mutating stock/units and req
   assert.ok(creditCheckIdx < allocUnitsIdx, 'Credit limit check must run before allocateUnitsForSale');
   assert.ok(creditCheckIdx < adjustStockIdx, 'Credit limit check must run before adjustStockForItems');
 
-  // PUT /api/invoices/:id runs assertCustomerCreditLimitOrOverride BEFORE releaseUnitsFromSale / Customer $inc rollback
-  const putStart = serverCode.indexOf("app.put('/api/invoices/:id'");
-  const putEnd = serverCode.indexOf("app.post('/api/invoices/:id/payment'", putStart);
+  const putStart = salesCode.indexOf("router.put('/api/invoices/:id'");
+  const putEnd = salesCode.indexOf("router.post('/api/invoices/:id/payment'", putStart);
   assert.ok(putStart > -1 && putEnd > putStart);
-  const putSlice = serverCode.slice(putStart, putEnd);
+  const putSlice = salesCode.slice(putStart, putEnd);
   const putCheckIdx = putSlice.indexOf('assertCustomerCreditLimitOrOverride');
   const putReleaseIdx = putSlice.indexOf('releaseUnitsFromSale');
-  const putIncIdx = putSlice.indexOf('$inc: { balance: -oldRollback }');
+  const putTxIdx = putSlice.indexOf('withTransaction');
   assert.ok(putCheckIdx > -1, 'PUT /api/invoices/:id must call assertCustomerCreditLimitOrOverride');
   assert.ok(putCheckIdx < putReleaseIdx, 'PUT credit limit check must run before releaseUnitsFromSale');
-  assert.ok(putCheckIdx < putIncIdx, 'PUT credit limit check must run before Customer balance rollback');
+  assert.ok(putCheckIdx < putTxIdx, 'PUT credit limit check must run before opening write transaction');
 
-  // Admin override verification requires STAFF_MANAGER_ROLES & matching store
-  assert.match(serverCode, /app\.post\('\/api\/auth\/verify-admin-override'/);
-  assert.match(serverCode, /verifyAdminCreditOverride/);
-  assert.match(serverCode, /STAFF_MANAGER_ROLES\.includes\(actorUser\.role\)/);
-  assert.match(serverCode, /STAFF_MANAGER_ROLES\.includes\(adminUser\.role\)/);
-  assert.match(serverCode, /purpose:\s*'credit_limit_override'/);
-  assert.match(serverCode, /code:\s*'CREDIT_LIMIT_EXCEEDED'/);
+  assert.match(authCode, /router\.post\('\/api\/auth\/verify-admin-override'/);
+  assert.match(authCode, /STAFF_MANAGER_ROLES\.includes\(adminUser\.role\)/);
+  assert.match(authCode, /purpose:\s*'credit_limit_override'/);
+  assert.match(salesCode, /verifyAdminCreditOverride/);
+  assert.match(salesCode, /STAFF_MANAGER_ROLES\.includes\(actorUser\.role\)/);
+  assert.match(salesCode, /code:\s*'CREDIT_LIMIT_EXCEEDED'/);
 });
 
 test('Web and Mobile Khata, POS, AddSale screens & Admin Approval Modals implement Credit Limit flows', () => {

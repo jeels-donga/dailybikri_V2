@@ -1,7 +1,7 @@
 -- DailyBikri MySQL 8.x Initial Schema
--- Covers all 35 Mongoose models + scheduler_locks + normalized child tables (48 tables total).
+-- Covers all application tables + scheduler_locks + normalized child tables (48 tables total).
 -- Charset: utf8mb4 / utf8mb4_unicode_ci (supports ₹, Hindi, Gujarati, emojis).
--- IDs: CHAR(24) lowercase hex (compatible with existing /api /^[0-9a-fA-F]{24}$/ checks and 1:1 MongoDB ObjectId migration).
+-- IDs: CHAR(24) lowercase hex (compatible with existing /api /^[0-9a-fA-F]{24}$/ checks).
 -- NOTE: No DEFAULT literals on TEXT/LONGTEXT/JSON columns for compatibility across MySQL 5.7/8.0/8.4/MariaDB.
 
 CREATE TABLE IF NOT EXISTS users (

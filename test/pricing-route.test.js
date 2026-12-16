@@ -14,7 +14,7 @@ import {
 
 test('GET /api/pricing returns public plan catalog, trial metadata, and module labels without DB dependency', async () => {
   process.env.NODE_ENV = 'test';
-  const { default: app } = await import('../server/index.js');
+  const { default: app } = await import('../server-mysql/index.js');
   const server = await new Promise((resolve) => {
     const s = app.listen(0, () => resolve(s));
   });
