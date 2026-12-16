@@ -1,7 +1,20 @@
 import crypto from 'crypto';
-import mongoose from 'mongoose';
-import RateLimit from '../models/RateLimit.js';
 import { canonicalizeStoreMediaRef, getS3CspOrigins } from './s3Storage.js';
+
+// Load Mongoose lazily so MySQL runtime never pulls in MongoDB at startup.
+let defaultMongoStorePromise = null;
+function loadDefaultMongoStore() {
+  if (!defaultMongoStorePromise) {
+    defaultMongoStorePromise = Promise.all([
+      import('mongoose'),
+      import('../models/RateLimit.js')
+    ]).then(([mongooseMod, rateLimitMod]) => ({
+      mongoose: mongooseMod.default || mongooseMod,
+      RateLimit: rateLimitMod.default || rateLimitMod
+    }));
+  }
+  return defaultMongoStorePromise;
+}
 
 const WEAK_JWT_SECRETS = new Set([
   'ezo-billing-secret-key-2026',
@@ -446,8 +459,8 @@ export function createRateLimiter({
   keyPrefix = 'api',
   message = 'Too many requests. Please try again later.',
   skipSuccessful = false,
-  storeModel = RateLimit,
-  isStoreConnected = () => mongoose.connection?.readyState === 1
+  storeModel = undefined,
+  isStoreConnected = undefined
 } = {}) {
   const hits = new Map();
 
@@ -506,13 +519,13 @@ export function createRateLimiter({
     return next();
   }
 
-  async function incrementPersistentCounter(key, nowDate, nextResetDate) {
-    await storeModel.findOneAndUpdate(
+  async function incrementPersistentCounter(activeStoreModel, key, nowDate, nextResetDate) {
+    await activeStoreModel.findOneAndUpdate(
       { key, resetAt: { $lte: nowDate } },
       { $set: { count: 0, resetAt: nextResetDate } }
     );
     try {
-      return await storeModel.findOneAndUpdate(
+      return await activeStoreModel.findOneAndUpdate(
         { key },
         {
           $inc: { count: 1 },
@@ -522,7 +535,7 @@ export function createRateLimiter({
       );
     } catch (err) {
       if (err?.code === 11000) {
-        return storeModel.findOneAndUpdate(
+        return activeStoreModel.findOneAndUpdate(
           { key },
           { $inc: { count: 1 } },
           { new: true }
@@ -541,17 +554,32 @@ export function createRateLimiter({
     const clientIp = String(req.ip || req.socket?.remoteAddress || 'unknown').trim();
     const key = `${keyPrefix}:${clientIp}`;
 
-    if (typeof isStoreConnected === 'function' && isStoreConnected()) {
+    let activeStoreModel = storeModel;
+    let storeConnected = typeof isStoreConnected === 'function' ? Boolean(isStoreConnected()) : false;
+    if (isStoreConnected === undefined || (storeConnected && activeStoreModel === undefined)) {
+      try {
+        const defaults = await loadDefaultMongoStore();
+        activeStoreModel = activeStoreModel ?? defaults.RateLimit;
+        if (isStoreConnected === undefined) {
+          storeConnected = defaults.mongoose.connection?.readyState === 1;
+        }
+      } catch (err) {
+        storeConnected = false;
+        console.warn('[rate-limit] persistent store fallback:', err?.message || err);
+      }
+    }
+
+    if (storeConnected && activeStoreModel) {
       try {
         const nowDate = new Date(now);
         const nextResetDate = new Date(now + windowMs);
 
         if (skipSuccessful) {
-          await storeModel.findOneAndUpdate(
+          await activeStoreModel.findOneAndUpdate(
             { key, resetAt: { $lte: nowDate } },
             { $set: { count: 0, resetAt: nextResetDate } }
           );
-          const query = storeModel.findOne({ key });
+          const query = activeStoreModel.findOne({ key });
           const currentDoc = typeof query?.lean === 'function' ? await query.lean() : await query;
           const resetAtMs = currentDoc?.resetAt ? new Date(currentDoc.resetAt).getTime() : now + windowMs;
           const currentCount = currentDoc && resetAtMs > now ? Number(currentDoc.count || 0) : 0;
@@ -564,7 +592,7 @@ export function createRateLimiter({
             if (res.statusCode >= 400) {
               const finishNow = new Date();
               const finishReset = new Date(finishNow.getTime() + windowMs);
-              incrementPersistentCounter(key, finishNow, finishReset).catch(() => {});
+              incrementPersistentCounter(activeStoreModel, key, finishNow, finishReset).catch(() => {});
             }
           });
 
@@ -574,7 +602,7 @@ export function createRateLimiter({
           return next();
         }
 
-        const doc = await incrementPersistentCounter(key, nowDate, nextResetDate);
+        const doc = await incrementPersistentCounter(activeStoreModel, key, nowDate, nextResetDate);
         const count = Number(doc?.count || 0);
         const resetAtMs = doc?.resetAt ? new Date(doc.resetAt).getTime() : now + windowMs;
 
