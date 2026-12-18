@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "DailyBikri",
-    "slug": "ezo-billing",
+    "slug": "dailybikri",
     "version": "1.0.2",
     "scheme": "dailybikri",
     "orientation": "default",
@@ -77,7 +77,7 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "ee40cb26-4edc-4aef-9512-f6bc3dfa68d3"
+        "projectId": "228856e5-6560-47f8-a385-1bab05bb1ba2"
       }
     },
     "owner": "codebizzinfotech",
@@ -85,7 +85,7 @@
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/ee40cb26-4edc-4aef-9512-f6bc3dfa68d3",
+      "url": "https://u.expo.dev/228856e5-6560-47f8-a385-1bab05bb1ba2",
       "checkAutomatically": "ON_LOAD",
       "fallbackToCacheTimeout": 0
     }
