@@ -9,7 +9,6 @@ dist-ssr
 build
 *.local
 *.apk
-!mobile/releases/dailybikri_V_30_11_26_12.apk
 
 # Environment variables
 .env

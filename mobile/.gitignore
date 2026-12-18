@@ -44,4 +44,3 @@ yarn-error.*
 /android
 /releases/*
 *.apk
-!/releases/dailybikri_V_30_11_26_12.apk
